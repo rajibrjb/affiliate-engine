@@ -10,13 +10,14 @@
             <?php if ( $p['image'] ) : ?><img src="<?= esc_url( $p['image'] ) ?>" alt=""  class="absolute inset-0 h-full w-full object-cover opacity-85 transition-transform duration-surface-enter group-hover:scale-105"><?php endif; ?>
             <div class="absolute inset-0 bg-gradient-to-t from-masthead via-masthead/60 to-transparent"></div>
             <div class="relative z-10 p-gutter-lg flex flex-col gap-gutter-sm">
+              <h1 class="font-headline text-title-lg text-on-masthead">Product Reviews &amp; Real Owner Insights</h1>
               <div class="flex flex-wrap items-center gap-gutter-sm">
                 <span class="rounded-sm bg-light-tertiary-container px-2.5 py-1 font-label text-label-sm uppercase text-light-on-tertiary-container"><?= esc_html( $p['category'] ) ?></span>
                 <span class="rounded-full bg-light-primary-container px-3 py-1 font-mono text-mono-sm text-light-on-primary-container tabular-nums"><?= esc_html( $p['score'] ) ?> <?= esc_html( $p['score_label'] ) ?> · <?= esc_html( $p['count'] ) ?></span>
               </div>
-              <h1 class="font-headline text-display-lg-mobile lg:text-display-lg text-on-masthead text-balance">
+              <h2 class="font-headline text-display-lg-mobile lg:text-display-lg text-on-masthead text-balance">
 <?= esc_html( $p['title'] ) ?>
-              </h1>
+              </h2>
               <p class="font-body text-body-md text-light-inverse-on-surface/90 max-w-prose">
 <?= esc_html( $p['summary'] ) ?>
               </p>

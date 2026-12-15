@@ -11,12 +11,12 @@ function rgh_category_defs() {
 	$tint = '--rgh-orange-tint';
 	$ink  = '--rgh-orange-dk';
 	return array(
-		24 => array( 'tint' => $tint, 'ink' => $ink, 'desc' => 'Phones, laptops, audio', 'icon' => '<rect x="4" y="4" width="16" height="11" rx="1.5"/><path d="M2 19h20l-2-4H4z"/>' ),
-		25 => array( 'tint' => $tint, 'ink' => $ink, 'desc' => 'Appliances, everyday buys', 'icon' => '<path d="M3 11l9-7 9 7"/><path d="M5 10v9h14v-9"/>' ),
-		26 => array( 'tint' => $tint, 'ink' => $ink, 'desc' => 'True wireless, over-ear', 'icon' => '<path d="M4 13a8 8 0 0116 0"/><rect x="2" y="13" width="5" height="7" rx="1.5"/><rect x="17" y="13" width="5" height="7" rx="1.5"/>' ),
-		27 => array( 'tint' => $tint, 'ink' => $ink, 'desc' => 'Watches, trackers', 'icon' => '<rect x="6" y="4" width="12" height="16" rx="3"/><circle cx="12" cy="17" r="1" fill="currentColor" stroke="none"/>' ),
-		28 => array( 'tint' => $tint, 'ink' => $ink, 'desc' => 'Gear and equipment', 'icon' => '<path d="M4 12h4M16 12h4M8 8v8M16 8v8M8 12h8"/>' ),
-		29 => array( 'tint' => $tint, 'ink' => $ink, 'desc' => 'Camping, adventure gear', 'icon' => '<path d="M12 3v3M12 18v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M3 12h3M18 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/><circle cx="12" cy="12" r="4"/>' ),
+		24 => array( 'tint' => $tint, 'ink' => $ink, 'desc' => 'Compare phones, laptops and electronics using owner feedback, expert reviews, performance insights and common complaints.', 'icon' => '<rect x="4" y="4" width="16" height="11" rx="1.5"/><path d="M2 19h20l-2-4H4z"/>' ),
+		25 => array( 'tint' => $tint, 'ink' => $ink, 'desc' => 'Compare appliances and kitchen products using owner feedback, reliability insights and everyday usability.', 'icon' => '<path d="M3 11l9-7 9 7"/><path d="M5 10v9h14v-9"/>' ),
+		26 => array( 'tint' => $tint, 'ink' => $ink, 'desc' => 'Discover headphones and earbuds with sound, comfort, battery life and noise-cancelling feedback from owners and expert reviews.', 'icon' => '<path d="M4 13a8 8 0 0116 0"/><rect x="2" y="13" width="5" height="7" rx="1.5"/><rect x="17" y="13" width="5" height="7" rx="1.5"/>' ),
+		27 => array( 'tint' => $tint, 'ink' => $ink, 'desc' => 'Compare watches and fitness trackers using owner feedback on comfort, tracking, battery life and everyday reliability.', 'icon' => '<rect x="6" y="4" width="12" height="16" rx="3"/><circle cx="12" cy="17" r="1" fill="currentColor" stroke="none"/>' ),
+		28 => array( 'tint' => $tint, 'ink' => $ink, 'desc' => 'Compare fitness equipment and accessories using owner experiences, durability feedback and independent product research.', 'icon' => '<path d="M4 12h4M16 12h4M8 8v8M16 8v8M8 12h8"/>' ),
+		29 => array( 'tint' => $tint, 'ink' => $ink, 'desc' => 'Explore hiking, camping and outdoor equipment reviews, including durability, comfort and reported real-world performance.', 'icon' => '<path d="M12 3v3M12 18v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M3 12h3M18 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/><circle cx="12" cy="12" r="4"/>' ),
 	);
 }
 

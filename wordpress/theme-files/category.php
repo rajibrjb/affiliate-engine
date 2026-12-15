@@ -8,7 +8,8 @@
 get_header();
 $term  = single_cat_title( '', false );
 $count = (int) $GLOBALS['wp_query']->found_posts;
-$intro = $count . ' ' . ( 1 === $count ? 'review' : 'reviews' ) . ' in this category, ranked by relevance.';
+$category_description = function_exists( 'rgh_category_seo_description' ) ? rgh_category_seo_description( get_queried_object() ) : '';
+$intro = $category_description ?: $count . ' ' . ( 1 === $count ? 'review' : 'reviews' ) . ' in this category, ranked by relevance.';
 ?>
 <div class="rh-container">
 	<div class="rh-content-wrap clearfix">

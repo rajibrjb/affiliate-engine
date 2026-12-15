@@ -50,7 +50,7 @@
           <div class="p-gutter-lg flex flex-col gap-gutter-sm flex-1 justify-between">
             <div>
               <h2 class="font-headline text-headline-md text-light-on-surface"><?= esc_html( $term->name ) ?></h2>
-              <p class="mt-1 font-body text-body-md text-light-on-surface-variant"><?= esc_html( wp_strip_all_tags( $term->description ?: ( rgh_category_defs()[ $term->term_id ]['desc'] ?? '' ) ) ) ?></p>
+              <p class="mt-1 font-body text-body-md text-light-on-surface-variant"><?= esc_html( wp_strip_all_tags( rgh_category_defs()[ $term->term_id ]['desc'] ?? $term->description ) ) ?></p>
             </div>
             <div class="border-t border-light-surface-container pt-gutter-sm flex items-center justify-between">
               <span class="font-body text-body-sm text-light-on-surface-variant"><?= esc_html( $p['short'] ) ?></span>

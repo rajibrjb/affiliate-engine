@@ -331,7 +331,14 @@ function rgh_ingest_publish_review( WP_REST_Request $request ) {
 	// enforced, matching this codebase's "never trust the model's self-report"
 	// convention used for the citation-id strip.
 	$seo_title = rgh_truncate_at_word( $body['seo_title'] ?? $body['title'], 60 );
-	$meta_description = rgh_truncate_at_word( $body['meta_description'] ?? $body['excerpt'] ?? '', 160 );
+	$meta_description = trim( preg_replace( '/\\s+/u', ' ', wp_strip_all_tags( (string) ( $body['meta_description'] ?? $body['excerpt'] ?? '' ) ) ) );
+	// Prefer a complete sentence over a clipped snippet. If the supplied text is
+	// long, retain its first complete sentence when it fits; otherwise preserve
+	// the full description so editorial tooling can flag it without publishing a
+	// mid-sentence fragment.
+	if ( mb_strlen( $meta_description ) > 160 && preg_match( '/^(.+?[.!?])(?:\\s|$)/u', $meta_description, $sentence ) && mb_strlen( $sentence[1] ) <= 160 ) {
+		$meta_description = trim( $sentence[1] );
+	}
 
 	if ( class_exists( '\AIOSEO\Plugin\Common\Models\Post' ) ) {
 		\AIOSEO\Plugin\Common\Models\Post::savePost( $post_id, array(
