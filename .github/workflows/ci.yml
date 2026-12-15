@@ -37,11 +37,41 @@ jobs:
     steps:
       - uses: actions/checkout@v6
       - name: Set up SSH
+        env:
+          SSH_HOST: ${{ secrets.HOSTINGER_SSH_HOST }}
+          SSH_PORT: ${{ secrets.HOSTINGER_SSH_PORT }}
+          SSH_PRIVATE_KEY: ${{ secrets.HOSTINGER_SSH_KEY }}
         run: |
+          set -eu
+          if [ -z "$SSH_HOST" ] || [ -z "$SSH_PORT" ] || [ -z "$SSH_PRIVATE_KEY" ]; then
+            echo "::error::Hostinger SSH host, port, or private key secret is missing. Check repository Actions secrets."
+            exit 1
+          fi
+          case "$SSH_PORT" in
+            *[!0-9]*|'')
+              echo "::error::HOSTINGER_SSH_PORT must be a numeric SSH port."
+              exit 1
+              ;;
+          esac
+
           mkdir -p ~/.ssh
-          echo "${{ secrets.HOSTINGER_SSH_KEY }}" > ~/.ssh/deploy_key
+          printf '%s\n' "$SSH_PRIVATE_KEY" > ~/.ssh/deploy_key
           chmod 600 ~/.ssh/deploy_key
-          ssh-keyscan -p "${{ secrets.HOSTINGER_SSH_PORT }}" "${{ secrets.HOSTINGER_SSH_HOST }}" >> ~/.ssh/known_hosts
+          scan_file=$(mktemp)
+          attempt=1
+          while [ "$attempt" -le 3 ]; do
+            if ssh-keyscan -T 15 -p "$SSH_PORT" "$SSH_HOST" > "$scan_file" 2>/dev/null && [ -s "$scan_file" ]; then
+              cat "$scan_file" >> ~/.ssh/known_hosts
+              rm -f "$scan_file"
+              exit 0
+            fi
+            echo "SSH host-key scan attempt $attempt/3 failed for configured Hostinger host and port."
+            attempt=$((attempt + 1))
+            sleep 3
+          done
+          rm -f "$scan_file"
+          echo "::error::Could not scan the configured Hostinger SSH endpoint. Verify HOSTINGER_SSH_HOST and HOSTINGER_SSH_PORT in repository Actions secrets, then confirm SSH access is enabled and reachable from GitHub Actions."
+          exit 1
       - name: Deploy mu-plugins
         run: |
           rsync -avzc --itemize-changes -e "ssh -i ~/.ssh/deploy_key -p ${{ secrets.HOSTINGER_SSH_PORT }}" \
