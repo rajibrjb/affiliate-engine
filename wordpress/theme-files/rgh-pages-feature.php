@@ -13,6 +13,7 @@ function rgh_content_page_slugs() {
 }
 
 add_filter( 'the_content', function ( $content ) {
+	if ( defined( "RGH_EDITORIAL" ) ) { return $content; }
 	if ( ! is_page() || ! in_the_loop() || ! is_main_query() ) { return $content; }
 	if ( ! in_array( get_post_field( 'post_name' ), rgh_content_page_slugs(), true ) ) { return $content; }
 
