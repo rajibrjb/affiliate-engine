@@ -219,6 +219,7 @@ function rgh_extract_photo_credit( $content ) {
 
 /** Auto-render the full review template — quick verdict, feature grid, pros/cons, body, final verdict. */
 add_filter( 'the_content', function ( $content ) {
+	if ( defined( "RGH_EDITORIAL" ) ) { return $content; }
 	if ( ! is_singular( 'post' ) || ! in_the_loop() || ! is_main_query() ) { return $content; }
 	$post_id = get_the_ID();
 	$score = get_post_meta( $post_id, '_rgh_score', true );

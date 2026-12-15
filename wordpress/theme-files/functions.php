@@ -18,5 +18,6 @@ require_once get_stylesheet_directory() . '/rgh-shortcodes.php';
 require_once get_stylesheet_directory() . '/rgh-review-feature.php';
 require_once get_stylesheet_directory() . '/rgh-pages-feature.php';
 require_once get_stylesheet_directory() . '/rgh-schema-feature.php';
+require_once __DIR__ . "/editorial.php";
 
 ?>
