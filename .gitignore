@@ -4,3 +4,9 @@
 affiliate_hero_photo/
 wordpress/rgh-secrets.php
 node_modules/
+
+# Local design references and research
+/files.zip
+/files/
+/stitch_review_geek_redesign/
+/research/

@@ -6,13 +6,17 @@
 defined( 'ABSPATH' ) || exit;
 
 function rgh_category_defs() {
+	// One flat accent treatment for every category tile (matches the site's single-accent
+	// brand system) - only the glyph differs per category, not the color.
+	$tint = '--rgh-orange-tint';
+	$ink  = '--rgh-orange-dk';
 	return array(
-		24 => array( 'tint' => '--rgh-blue-tint',   'ink' => '--rgh-blue',   'icon' => '<rect x="4" y="4" width="16" height="11" rx="1.5"/><path d="M2 19h20l-2-4H4z"/>' ),
-		25 => array( 'tint' => '--rgh-amber-tint',  'ink' => '--rgh-amber',  'icon' => '<path d="M3 11l9-7 9 7"/><path d="M5 10v9h14v-9"/>' ),
-		26 => array( 'tint' => '--rgh-violet-tint', 'ink' => '--rgh-violet', 'icon' => '<path d="M4 13a8 8 0 0116 0"/><rect x="2" y="13" width="5" height="7" rx="1.5"/><rect x="17" y="13" width="5" height="7" rx="1.5"/>' ),
-		27 => array( 'tint' => '--rgh-teal-tint',   'ink' => '--rgh-teal',   'icon' => '<rect x="6" y="4" width="12" height="16" rx="3"/><circle cx="12" cy="17" r="1" fill="currentColor" stroke="none"/>' ),
-		28 => array( 'tint' => '--rgh-rose-tint',   'ink' => '--rgh-rose',   'icon' => '<path d="M4 12h4M16 12h4M8 8v8M16 8v8M8 12h8"/>' ),
-		29 => array( 'tint' => '--rgh-green-tint',  'ink' => '--rgh-green',  'icon' => '<path d="M12 3v3M12 18v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M3 12h3M18 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/><circle cx="12" cy="12" r="4"/>' ),
+		24 => array( 'tint' => $tint, 'ink' => $ink, 'desc' => 'Phones, laptops, audio', 'icon' => '<rect x="4" y="4" width="16" height="11" rx="1.5"/><path d="M2 19h20l-2-4H4z"/>' ),
+		25 => array( 'tint' => $tint, 'ink' => $ink, 'desc' => 'Appliances, everyday buys', 'icon' => '<path d="M3 11l9-7 9 7"/><path d="M5 10v9h14v-9"/>' ),
+		26 => array( 'tint' => $tint, 'ink' => $ink, 'desc' => 'True wireless, over-ear', 'icon' => '<path d="M4 13a8 8 0 0116 0"/><rect x="2" y="13" width="5" height="7" rx="1.5"/><rect x="17" y="13" width="5" height="7" rx="1.5"/>' ),
+		27 => array( 'tint' => $tint, 'ink' => $ink, 'desc' => 'Watches, trackers', 'icon' => '<rect x="6" y="4" width="12" height="16" rx="3"/><circle cx="12" cy="17" r="1" fill="currentColor" stroke="none"/>' ),
+		28 => array( 'tint' => $tint, 'ink' => $ink, 'desc' => 'Gear and equipment', 'icon' => '<path d="M4 12h4M16 12h4M8 8v8M16 8v8M8 12h8"/>' ),
+		29 => array( 'tint' => $tint, 'ink' => $ink, 'desc' => 'Camping, adventure gear', 'icon' => '<path d="M12 3v3M12 18v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M3 12h3M18 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/><circle cx="12" cy="12" r="4"/>' ),
 	);
 }
 
@@ -70,6 +74,16 @@ function rgh_review_count( $post_id ) {
 	return 0;
 }
 
+/**
+ * Some pipeline-published posts store chip labels truncated straight out of a pros/cons
+ * sentence, which can leave a trailing dash or colon baked into the label itself (e.g.
+ * "Limited control options -"). Strip that before pairing the label with our own
+ * separator, or the two collide into something like "options -: mixed".
+ */
+function rgh_clean_chip_label( $label ) {
+	return rtrim( trim( $label ), " \t\n\r\0\x0B-\xe2\x80\x93\xe2\x80\x94:" );
+}
+
 /** Icon+label+sentiment mini-stat row — used on the Featured card. */
 function rgh_mini_stats_html( $post_id, $max = 3 ) {
 	$chips = get_post_meta( $post_id, '_rgh_aspect_chips', true );
@@ -77,7 +91,7 @@ function rgh_mini_stats_html( $post_id, $max = 3 ) {
 	$html = '';
 	foreach ( array_slice( $chips, 0, $max ) as $c ) {
 		$dot = ( $c['sentiment'] === 'good' ) ? 'good' : 'mixed';
-		$html .= '<div class="mini-stat"><span class="dot ' . $dot . '"></span><div><div class="lbl">' . esc_html( $c['label'] ) . '</div><div class="sub">' . esc_html( $c['sentiment'] ) . '</div></div></div>';
+		$html .= '<div class="mini-stat"><span class="dot ' . $dot . '"></span><div><div class="lbl">' . esc_html( rgh_clean_chip_label( $c['label'] ) ) . '</div><div class="sub">' . esc_html( $c['sentiment'] ) . '</div></div></div>';
 	}
 	return $html;
 }
@@ -88,7 +102,7 @@ function rgh_aspect_chips_html( $post_id, $max = 3 ) {
 	$html = '';
 	foreach ( array_slice( $chips, 0, $max ) as $c ) {
 		$dot = ( $c['sentiment'] === 'good' ) ? 'good' : 'mixed';
-		$html .= '<div class="aspect-chip"><span class="dot ' . $dot . '"></span>' . esc_html( $c['label'] ) . ' — ' . esc_html( $c['sentiment'] ) . '</div>';
+		$html .= '<div class="aspect-chip"><span class="dot ' . $dot . '"></span>' . esc_html( rgh_clean_chip_label( $c['label'] ) ) . ': ' . esc_html( $c['sentiment'] ) . '</div>';
 	}
 	return $html;
 }
@@ -98,7 +112,7 @@ function rgh_thumb_style( $post_id ) {
 		$url = get_the_post_thumbnail_url( $post_id, 'medium' );
 		return 'background-image:url(' . esc_url( $url ) . ');background-size:cover;background-position:center';
 	}
-	return 'background:linear-gradient(135deg,#2563EB,#14B8A6)';
+	return 'background:linear-gradient(135deg,#FF5A36,#E2431F)';
 }
 
 /** Related post ids for the current review: same category, best-scored first, backfilled with latest if too few are scored. */
@@ -186,20 +200,200 @@ add_shortcode( 'rgh_recent_posts', function () {
 	return rgh_render_post_card_list( $q->posts, 'Latest Reviews' );
 } );
 
-/** [rgh_categories] — the homepage "Browse by category" row, real term counts. */
+/** [rgh_categories] — the homepage "Browse by category" row: horizontal icon+name+description cards. */
 add_shortcode( 'rgh_categories', function () {
 	$cats = rgh_get_categories_data();
 	if ( empty( $cats ) ) { return ''; }
 	ob_start();
-	echo '<div class="cat-row">';
+	echo '<div class="category-row">';
 	foreach ( $cats as $c ) {
-		echo '<a href="' . esc_url( $c['link'] ) . '" class="cat-item">';
-		echo '<div class="ico" style="background:var(' . esc_attr( $c['tint'] ) . ');color:var(' . esc_attr( $c['ink'] ) . ')"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">' . $c['icon'] . '</svg></div>';
-		echo '<div class="name">' . esc_html( $c['name'] ) . '</div>';
-		echo '<div class="cat-count">' . intval( $c['count'] ) . ' ' . ( $c['count'] === 1 ? 'review' : 'reviews' ) . '</div>';
+		echo '<a href="' . esc_url( $c['link'] ) . '" class="category">';
+		echo '<div class="cat-icon" style="background:var(' . esc_attr( $c['tint'] ) . ');color:var(' . esc_attr( $c['ink'] ) . ')"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">' . $c['icon'] . '</svg></div>';
+		echo '<div><strong>' . esc_html( $c['name'] ) . '</strong><span>' . esc_html( $c['desc'] ) . '</span></div>';
 		echo '</a>';
 	}
 	echo '</div>';
+	return ob_get_clean();
+} );
+
+/**
+ * [rgh_hero_verdict] — the reference's dark "Editor's pick" hero card, backed by the site's
+ * real single highest-scored post (the reference itself shows one static example, not a
+ * tabbed set) - real photo, real score, real title/excerpt, no invented copy.
+ */
+add_shortcode( 'rgh_hero_verdict', function () {
+	$q = new WP_Query( array(
+		'post_type'      => 'post',
+		'posts_per_page' => 1,
+		'meta_key'       => 'rehub_review_overall_score',
+		'orderby'        => 'meta_value_num',
+		'order'          => 'DESC',
+		'no_found_rows'  => true,
+	) );
+	if ( ! $q->have_posts() ) { return ''; }
+	$q->the_post();
+
+	$id     = get_the_ID();
+	$score  = get_post_meta( $id, 'rehub_review_overall_score', true );
+	$cats   = get_the_category();
+	$kind   = ! empty( $cats ) ? $cats[0]->name : 'Review';
+	$title  = str_replace( ' — what owners say', '', get_the_title() );
+	$img    = has_post_thumbnail( $id ) ? get_the_post_thumbnail_url( $id, 'large' ) : '';
+	$dek    = wp_trim_words( get_the_excerpt(), 24 );
+	$link   = get_permalink();
+	wp_reset_postdata();
+
+	ob_start();
+	?>
+	<a class="rgh-vc" href="<?php echo esc_url( $link ); ?>">
+		<div class="rgh-vc-photo">
+			<span class="rgh-vc-kind">Editor's pick</span>
+			<?php if ( $img ) : ?>
+				<img src="<?php echo esc_url( $img ); ?>" alt="<?php echo esc_attr( $title ); ?>" loading="lazy">
+			<?php endif; ?>
+		</div>
+		<div class="rgh-vc-meta">
+			<div>
+				<div class="rgh-vc-stars">&#9733;&#9733;&#9733;&#9733;&#9733;</div>
+				<h3><?php echo esc_html( $title ); ?></h3>
+				<p><?php echo esc_html( $dek ); ?></p>
+			</div>
+			<div class="rgh-vc-scorebox">
+				<span class="rgh-vc-label">Consensus</span>
+				<div class="rgh-vc-score"><?php echo number_format( (float) $score, 1 ); ?><small>/10</small></div>
+			</div>
+		</div>
+	</a>
+	<?php
+	return ob_get_clean();
+} );
+
+/**
+ * [rgh_reviews_grid limit="9"] — filter chips (All + real categories) over a grid of review
+ * cards. Replaces the reference's mocked "% of reviewers positive" bar with a real aspect-chip
+ * highlight, since this site doesn't store a per-post agreement percentage.
+ */
+add_shortcode( 'rgh_reviews_grid', function ( $atts ) {
+	$atts = shortcode_atts( array( 'limit' => 9 ), $atts );
+
+	// Scoped to the site's 6 curated categories rather than a literal "latest by date" query -
+	// the content pipeline auto-creates a fresh one-off category per product (e.g. "cordless
+	// stick vacuum cleaner"), so an unscoped query mostly returns posts that don't share a
+	// category with anything else, making the filter chips filter almost everything down to
+	// zero. Nothing is hidden site-wide (the Reviews/category archives still show everything) -
+	// this just keeps the homepage spotlight's filters meaningful.
+	$cats      = rgh_get_categories_data();
+	$cat_ids   = wp_list_pluck( $cats, 'id' );
+	$q = new WP_Query( array(
+		'post_type'      => 'post',
+		'posts_per_page' => (int) $atts['limit'],
+		'category__in'   => $cat_ids,
+		'orderby'        => 'date',
+		'order'          => 'DESC',
+		'no_found_rows'  => true,
+	) );
+	if ( ! $q->have_posts() ) { return ''; }
+
+	ob_start();
+	echo '<div class="filters" role="group" aria-label="Filter reviews">';
+	echo '<button class="chip" type="button" data-filter="all" data-active="1">All</button>';
+	foreach ( $cats as $c ) {
+		echo '<button class="chip" type="button" data-filter="cat-' . (int) $c['id'] . '" data-active="0">' . esc_html( $c['name'] ) . '</button>';
+	}
+	echo '</div>';
+
+	echo '<div class="review-grid">';
+	while ( $q->have_posts() ) {
+		$q->the_post();
+		$id       = get_the_ID();
+		$score    = get_post_meta( $id, 'rehub_review_overall_score', true );
+		$post_cats = get_the_category();
+		$cat_id   = ! empty( $post_cats ) ? $post_cats[0]->term_id : 0;
+		$cat_name = ! empty( $post_cats ) ? $post_cats[0]->name : '';
+		$chips    = get_post_meta( $id, '_rgh_aspect_chips', true );
+		?>
+		<article class="review-card" data-filter="cat-<?php echo (int) $cat_id; ?>">
+			<div class="card-img">
+				<span class="card-tag"><?php echo esc_html( $cat_name ); ?></span>
+				<?php if ( has_post_thumbnail( $id ) ) : ?>
+					<?php echo get_the_post_thumbnail( $id, 'medium_large', array( 'loading' => 'lazy', 'alt' => esc_attr( get_the_title() ) ) ); ?>
+				<?php else : ?>
+					<div style="width:100%;height:100%;<?php echo esc_attr( rgh_thumb_style( $id ) ); ?>"></div>
+				<?php endif; ?>
+			</div>
+			<div class="card-body">
+				<?php if ( '' !== $score && false !== $score ) : ?>
+				<div class="card-top">
+					<b class="mini-score"><?php echo number_format( (float) $score, 1 ); ?></b>
+					<span class="mini-stars">&#9733;&#9733;&#9733;&#9733;&#9733;</span>
+				</div>
+				<?php endif; ?>
+				<h3><a href="<?php the_permalink(); ?>"><?php echo esc_html( get_the_title() ); ?></a></h3>
+				<p><?php echo esc_html( wp_trim_words( get_the_excerpt(), 20 ) ); ?></p>
+				<?php if ( ! empty( $chips ) ) : ?>
+					<div class="aspect-chips" style="margin-bottom:14px">
+						<?php foreach ( array_slice( $chips, 0, 2 ) as $c ) : $dot = ( 'good' === $c['sentiment'] ) ? 'good' : 'mixed'; ?>
+							<div class="aspect-chip"><span class="dot <?php echo esc_attr( $dot ); ?>"></span><?php echo esc_html( rgh_clean_chip_label( $c['label'] ) ); ?></div>
+						<?php endforeach; ?>
+					</div>
+				<?php endif; ?>
+				<div class="card-footer">
+					<span><?php echo esc_html( get_the_date( 'M j, Y' ) ); ?></span>
+					<a class="read" href="<?php the_permalink(); ?>">Read review &rarr;</a>
+				</div>
+			</div>
+		</article>
+		<?php
+	}
+	echo '</div>';
+	wp_reset_postdata();
+	?>
+	<script>
+	(function(){
+		var script = document.currentScript;
+		var grid = script.closest('.rgh-home') || document;
+		var chips = grid.querySelectorAll('.filters .chip');
+		var cards = grid.querySelectorAll('.review-grid .review-card');
+		chips.forEach(function(chip){
+			chip.addEventListener('click', function(){
+				chips.forEach(function(c){ c.setAttribute('data-active', c === chip ? '1' : '0'); });
+				var f = chip.getAttribute('data-filter');
+				cards.forEach(function(card){
+					card.hidden = f !== 'all' && card.getAttribute('data-filter') !== f;
+				});
+			});
+		});
+	})();
+	</script>
+	<?php
+	return ob_get_clean();
+} );
+
+/** [rgh_method_dark] — the reference's dark "How we curate" card: copy + numbered steps, plus a funnel sidebar of real evidence sources. */
+add_shortcode( 'rgh_method_dark', function () {
+	ob_start();
+	?>
+	<div class="method">
+		<div class="method-grid">
+			<div>
+				<div class="kicker" style="color:var(--rgh-orange)">How we curate</div>
+				<h2>We don't just review the thing. We analyse the people who experienced it.</h2>
+				<p class="method-copy">Every review starts with real-world evidence. We look for repeated praise, repeated complaints and differences between sources before turning the evidence into something useful.</p>
+				<ol class="steps">
+					<li class="step"><h3>Collect</h3><p>Pull ratings and written reviews from every major source for a product.</p></li>
+					<li class="step"><h3>Analyse</h3><p>Find the patterns, not the one loud opinion.</p></li>
+					<li class="step"><h3>Score</h3><p>Turn it into one score out of 10 and a plain verdict.</p></li>
+				</ol>
+			</div>
+			<div class="method-art funnel">
+				<div class="source"><div class="source-icon">A</div><div><b>Amazon &amp; retailers</b><span>Verified owner ratings</span></div></div>
+				<div class="source"><div class="source-icon">R</div><div><b>Reddit &amp; forums</b><span>Long-term, honest discussion</span></div></div>
+				<div class="source"><div class="source-icon">&#9654;</div><div><b>YouTube</b><span>Hands-on tests and comments</span></div></div>
+				<div class="source total"><div class="source-icon"><img src="<?php echo esc_url( home_url( '/wp-content/uploads/branding/reviewgeekhub-icon.svg' ) ); ?>" alt="" width="20" height="20"></div><div><b>ReviewGeekHub</b><span>Consensus, not hype</span></div></div>
+			</div>
+		</div>
+	</div>
+	<?php
 	return ob_get_clean();
 } );
 
@@ -224,10 +418,16 @@ add_shortcode( 'rgh_popular_categories', function () {
 } );
 
 /** [rgh_featured] — highest-scoring real post, "Most Recommended" card. */
+/**
+ * [rgh_featured] — the reference's dark "Featured experience" card (image left, content
+ * right, signal-grid of 3 real stats, big score + CTA). Picks the #2 highest-scored post
+ * (rank #1 is already shown in the hero card) so the two don't repeat the same product.
+ */
 add_shortcode( 'rgh_featured', function () {
 	$q = new WP_Query( array(
 		'post_type'      => 'post',
 		'posts_per_page' => 1,
+		'offset'         => 1,
 		'meta_key'       => 'rehub_review_overall_score',
 		'orderby'        => 'meta_value_num',
 		'order'          => 'DESC',
@@ -235,39 +435,41 @@ add_shortcode( 'rgh_featured', function () {
 	) );
 	if ( ! $q->have_posts() ) { return ''; }
 	$q->the_post();
-	$id      = get_the_ID();
-	$score   = get_post_meta( $id, 'rehub_review_overall_score', true );
-	$count   = rgh_review_count( $id );
-	$title   = str_replace( ' — what owners say', '', get_the_title() );
-	$cats    = get_the_category();
-	$catname = ! empty( $cats ) ? $cats[0]->name : '';
-
-	$chips = get_post_meta( $id, '_rgh_aspect_chips', true );
-	$hook  = ! empty( $chips[0]['label'] ) ? $chips[0]['label'] : '';
-	$dek   = get_the_excerpt();
+	$id     = get_the_ID();
+	$score  = get_post_meta( $id, 'rehub_review_overall_score', true );
+	$count  = rgh_review_count( $id );
+	$title  = str_replace( ' — what owners say', '', get_the_title() );
+	$img    = has_post_thumbnail( $id ) ? get_the_post_thumbnail_url( $id, 'large' ) : '';
+	$dek    = wp_trim_words( get_the_excerpt(), 32 );
+	$chips  = get_post_meta( $id, '_rgh_aspect_chips', true );
 
 	ob_start();
 	?>
-	<div class="featured">
-		<div class="featured-visual" style="<?php echo esc_attr( rgh_thumb_style( $id ) ); ?>">
-			<div class="featured-badge">Most Recommended</div>
-			<?php if ( ! has_post_thumbnail( $id ) ) : ?>
-				<svg width="80" height="80" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.5"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>
+	<article class="featured">
+		<div class="featured-image">
+			<?php if ( $img ) : ?>
+				<img src="<?php echo esc_url( $img ); ?>" alt="<?php echo esc_attr( $title ); ?>" loading="lazy">
 			<?php endif; ?>
 		</div>
-		<div class="featured-body">
-			<div class="tag-pill">Most Recommended This Month</div>
-			<h3><?php echo esc_html( $title ); ?></h3>
-			<div class="rating-line">
-				<?php echo rgh_stars_html( $score ); ?>
-				<span class="rating-num"><?php echo number_format( (float) $score, 1 ); ?></span>
-				<?php if ( $count > 0 ) : ?><span class="rating-count">(<?php echo number_format( $count ); ?> reviews)</span><?php endif; ?>
+		<div class="featured-content">
+			<div class="kicker">Most recommended &middot; This month</div>
+			<h2><?php echo esc_html( $title ); ?></h2>
+			<div class="scoreline">
+				<span class="big-score"><?php echo number_format( (float) $score, 1 ); ?></span>
+				<span class="stars">&#9733;&#9733;&#9733;&#9733;&#9733;</span>
+				<?php if ( $count > 0 ) : ?><span class="review-count"><?php echo esc_html( number_format( $count ) ); ?>+ owner reviews analysed</span><?php endif; ?>
 			</div>
-			<p class="dek"><?php if ( $hook ) : ?><strong class="hook"><?php echo esc_html( $hook ); ?>.</strong> <?php endif; echo esc_html( $dek ); ?></p>
-			<div class="mini-stats"><?php echo rgh_mini_stats_html( $id ); ?></div>
-			<a href="<?php the_permalink(); ?>" class="featured-cta">Read the full breakdown &rarr;</a>
+			<p class="featured-intro"><?php echo esc_html( $dek ); ?></p>
+			<?php if ( ! empty( $chips ) ) : ?>
+			<div class="signal-grid">
+				<?php foreach ( array_slice( $chips, 0, 3 ) as $c ) : $is_good = ( 'good' === $c['sentiment'] ); ?>
+					<div class="signal"><span><?php echo esc_html( rgh_clean_chip_label( $c['label'] ) ); ?></span><b class="<?php echo $is_good ? 'good' : 'mixed'; ?>"><?php echo $is_good ? 'Excellent' : 'Mixed'; ?></b></div>
+				<?php endforeach; ?>
+			</div>
+			<?php endif; ?>
+			<a class="cta" href="<?php the_permalink(); ?>">Read the full breakdown <span>&rarr;</span></a>
 		</div>
-	</div>
+	</article>
 	<?php
 	wp_reset_postdata();
 	return ob_get_clean();
