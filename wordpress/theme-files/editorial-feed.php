@@ -4,7 +4,11 @@
         <!-- Left 8 Cols: Latest Owner Breakdowns -->
         <div class="lg:col-span-8 flex flex-col gap-gutter-lg">
           <div class="flex flex-wrap items-center justify-between gap-gutter-md border-b-2 border-light-on-surface pb-gutter-xs">
+            <?php if ( 'home' === $view ) : ?>
             <h2 class="font-headline text-headline-lg-mobile lg:text-headline-lg text-light-on-surface"><?= esc_html( $heading ) ?></h2>
+            <?php else : ?>
+            <h1 class="font-headline text-headline-lg-mobile lg:text-headline-lg text-light-on-surface"><?= esc_html( $heading ) ?></h1>
+            <?php endif; ?>
             <div  aria-label="Feed filter" class="inline-flex items-center gap-1 rounded-full bg-light-surface-container p-1">
 
 <?php foreach ( array( 'latest' => 'Latest', 'best' => 'Best Rated', 'split' => 'Most Split' ) as $key => $label ) : ?>

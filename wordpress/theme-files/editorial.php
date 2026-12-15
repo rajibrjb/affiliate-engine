@@ -64,6 +64,7 @@ function rgh_product( $id ) {
 		'date' => get_the_date( 'M j, Y', $id ),
 		'image' => get_the_post_thumbnail_url( $id, 'large' ) ?: wp_get_attachment_image_url( $meta( 'gallery' )[0] ?? 0, 'large' ),
 		'score' => is_numeric( $score ) ? number_format( $score, 1 ) : '—',
+		'score_label' => $count ? 'Owner consensus' : 'Editorial score',
 		'count' => $count ? number_format_i18n( $count ) . ' reviews' : 'Expert analysis',
 		'verdict' => $verdict,
 		'first' => $sentences[0] ?: 'Review overview',

@@ -12,7 +12,7 @@
             <div class="relative z-10 p-gutter-lg flex flex-col gap-gutter-sm">
               <div class="flex flex-wrap items-center gap-gutter-sm">
                 <span class="rounded-sm bg-light-tertiary-container px-2.5 py-1 font-label text-label-sm uppercase text-light-on-tertiary-container"><?= esc_html( $p['category'] ) ?></span>
-                <span class="rounded-full bg-light-primary-container px-3 py-1 font-mono text-mono-sm text-light-on-primary-container tabular-nums"><?= esc_html( $p['score'] ) ?> consensus · <?= esc_html( $p['count'] ) ?></span>
+                <span class="rounded-full bg-light-primary-container px-3 py-1 font-mono text-mono-sm text-light-on-primary-container tabular-nums"><?= esc_html( $p['score'] ) ?> <?= esc_html( $p['score_label'] ) ?> · <?= esc_html( $p['count'] ) ?></span>
               </div>
               <h1 class="font-headline text-display-lg-mobile lg:text-display-lg text-on-masthead text-balance">
 <?= esc_html( $p['title'] ) ?>
@@ -47,7 +47,7 @@
     <section id="top-deals" class="py-section">
       <div class="mx-auto max-w-7xl px-gutter-md lg:px-page-margin">
         <div class="mb-gutter-md flex items-center justify-between border-b-2 border-light-on-surface pb-gutter-xs">
-          <h2 class="font-headline text-headline-md text-light-on-surface">Top consensus picks</h2>
+          <h2 class="font-headline text-headline-md text-light-on-surface">Top rated picks</h2>
           <a href="<?= esc_url( rgh_view_url( 'deals' ) ) ?>" class="font-label text-label-lg text-light-primary hover:underline">See all deals →</a>
         </div>
 

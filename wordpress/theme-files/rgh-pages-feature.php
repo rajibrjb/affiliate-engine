@@ -40,14 +40,3 @@ add_filter( 'pre_get_document_title', function ( $title ) {
 	}
 	return $title;
 }, PHP_INT_MAX );
-
-add_action( 'wp_head', function () {
-	if ( ! is_category() ) { return; }
-	$term  = get_queried_object();
-	$name  = single_cat_title( '', false );
-	$count = isset( $term->count ) ? (int) $term->count : 0;
-	$desc  = $count > 0
-		? sprintf( '%d real owner-reviewed %s breakdowns on ReviewGeekHub, ranked by Consensus Score.', $count, strtolower( $name ) )
-		: sprintf( 'Real owner-reviewed %s breakdowns on ReviewGeekHub, ranked by Consensus Score.', strtolower( $name ) );
-	echo '<meta name="description" content="' . esc_attr( $desc ) . '" />' . "\n";
-}, 4 );

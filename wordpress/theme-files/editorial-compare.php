@@ -56,12 +56,12 @@ Compare owner feedback, scores and trade-offs across reviews.
       <!-- Aspect-by-Aspect Comparison Matrix -->
       <section class="rounded-md border border-light-outline-variant bg-light-surface-container-lowest overflow-hidden">
         <div class="bg-masthead px-gutter-lg py-gutter-md text-on-masthead">
-          <h2 class="font-headline text-headline-sm text-on-masthead">Owner consensus matrix</h2>
+          <h2 class="font-headline text-headline-sm text-on-masthead">Score and feedback matrix</h2>
         </div>
 
         <div class="divide-y divide-light-outline-variant">
 
-<?php foreach ( array( 'score' => 'Consensus', 'count' => 'Reviews', 'pros' => 'Owner praise', 'cons' => 'Complaints' ) as $field => $label ) : ?>
+<?php foreach ( array( 'score' => 'Score', 'count' => 'Evidence base', 'pros' => 'Reported strengths', 'cons' => 'Reported drawbacks' ) as $field => $label ) : ?>
           <div class="grid grid-cols-1 gap-gutter-md p-gutter-lg md:grid-cols-4 items-center">
             <div class="font-title text-title-md text-light-on-surface"><?= esc_html( $label ) ?></div>
 

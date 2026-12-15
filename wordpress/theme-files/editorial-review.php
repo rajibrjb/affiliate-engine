@@ -41,7 +41,7 @@
               <div class="flex items-center gap-gutter-md">
                 <?php rgh_score_dial( $p['score'] ); ?>
                 <div>
-                  <span class="font-label text-label-sm uppercase text-light-inverse-primary">The Consensus Verdict</span>
+                  <span class="font-label text-label-sm uppercase text-light-inverse-primary"><?= esc_html( $p['score_label'] ) ?> verdict</span>
                   <h2 class="font-headline text-headline-md text-on-masthead"><?= esc_html( $p['first'] ) ?></h2>
                 </div>
               </div>

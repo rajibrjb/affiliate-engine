@@ -44,6 +44,7 @@ if ( 'categories' === $view ) {
 	if ( $video ) {
 		$article .= '<iframe class="w-full aspect-video" loading="lazy" allowfullscreen title="Product video" src="https://www.youtube-nocookie.com/embed/' . esc_attr( $video ) . '"></iframe>';
 	}
+	$article = rgh_linkify_source_urls( $article );
 	include __DIR__ . ( $breakdown ? '/editorial-breakdown.php' : '/editorial-review.php' );
 } elseif ( 'page' === $view ) {
 	?>

@@ -35,7 +35,7 @@
               <div class="flex items-center gap-gutter-md">
                 <?php rgh_score_dial( $p['score'] ); ?>
                 <div class="flex flex-col gap-gutter-xs">
-                  <span class="font-title text-title-lg text-light-on-surface">Owner Consensus</span>
+                  <span class="font-title text-title-lg text-light-on-surface"><?= esc_html( $p['score_label'] ) ?></span>
                   <span class="font-mono text-mono-sm text-light-on-surface-variant tabular-nums"><?= esc_html( $p['count'] ) ?> · <?= esc_html( $p['sources'] ) ?></span>
                 </div>
               </div>
