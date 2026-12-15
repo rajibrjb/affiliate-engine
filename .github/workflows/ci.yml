@@ -1,16 +1,20 @@
 name: CI
 
 on:
+  workflow_dispatch:
   push:
     branches: [main, master]
   pull_request:
+
+permissions:
+  contents: read
 
 jobs:
   php-lint:
     name: PHP lint (mu-plugins + theme-files)
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
       - uses: shivammathur/setup-php@v2
         with:
           php-version: '8.2'
@@ -26,10 +30,12 @@ jobs:
   deploy:
     name: Deploy to Hostinger
     needs: [php-lint]
-    if: github.event_name == 'push' && github.ref == 'refs/heads/master'
+    concurrency: hostinger-production
+    timeout-minutes: 10
+    if: (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/master'
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
       - name: Set up SSH
         run: |
           mkdir -p ~/.ssh
@@ -38,11 +44,11 @@ jobs:
           ssh-keyscan -p "${{ secrets.HOSTINGER_SSH_PORT }}" "${{ secrets.HOSTINGER_SSH_HOST }}" >> ~/.ssh/known_hosts
       - name: Deploy mu-plugins
         run: |
-          rsync -avz --delete -e "ssh -i ~/.ssh/deploy_key -p ${{ secrets.HOSTINGER_SSH_PORT }}" \
+          rsync -avzc --itemize-changes -e "ssh -i ~/.ssh/deploy_key -p ${{ secrets.HOSTINGER_SSH_PORT }}" \
             wordpress/mu-plugins/ \
             "${{ secrets.HOSTINGER_SSH_USER }}@${{ secrets.HOSTINGER_SSH_HOST }}:${{ secrets.HOSTINGER_DEPLOY_PATH }}/wp-content/mu-plugins/"
       - name: Deploy theme files
         run: |
-          rsync -avz --delete -e "ssh -i ~/.ssh/deploy_key -p ${{ secrets.HOSTINGER_SSH_PORT }}" \
+          rsync -avzc --itemize-changes -e "ssh -i ~/.ssh/deploy_key -p ${{ secrets.HOSTINGER_SSH_PORT }}" \
             wordpress/theme-files/ \
             "${{ secrets.HOSTINGER_SSH_USER }}@${{ secrets.HOSTINGER_SSH_HOST }}:${{ secrets.HOSTINGER_DEPLOY_PATH }}/wp-content/themes/rehub-blankchild/"
